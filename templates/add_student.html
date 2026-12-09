@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Student' if mode == 'edit' else 'Add Student' }}{% endblock %}
+{% block page_heading %}{{ 'Edit Student' if mode == 'edit' else 'Add New Student' }}{% endblock %}
+{% block page_subheading %}Enter student details and assign to a class{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <div class="erp-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">
+          {{ 'Update Student Information' if mode == 'edit' else 'Student Registration Form' }}
+        </h2>
+        <a href="{{ url_for('students') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Students
+        </a>
+      </div>
+
+      {% if not classes %}
+        <div class="alert alert-warning">
+          Please create at least one class in <a href="{{ url_for('classes') }}" class="alert-link">Classes &amp; Sections</a> before adding students.
+        </div>
+      {% endif %}
+
+      <form
+        method="post"
+        action="{{ url_for('edit_student', student_id=student.id) if mode == 'edit' else url_for('add_student') }}"
+        class="erp-validated-form"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="admission_no" class="form-label">
+              Admission Number <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="admission_no"
+              name="admission_no"
+              value="{{ student.get('admission_no', '') }}"
+              placeholder="e.g. ADM-2026-009"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              data-error="admission-error"
+              required
+            >
+            <div id="admission-error" class="field-error">Enter a unique admission number.</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="name" class="form-label">
+              Student Name <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              value="{{ student.get('name', '') }}"
+              autocomplete="name"
+              data-error="name-error"
+              required
+            >
+            <div id="name-error" class="field-error">Student name is required.</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="father_name" class="form-label">
+              Father's Name <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="father_name"
+              name="father_name"
+              value="{{ student.get('father_name', '') }}"
+              data-error="father-error"
+              required
+            >
+            <div id="father-error" class="field-error">Father's name is required.</div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label for="gender" class="form-label">
+              Gender <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <select id="gender" name="gender" class="form-select" data-error="gender-error" required>
+              <option value="">Select...</option>
+              {% for opt in ['Male', 'Female', 'Other'] %}
+                <option value="{{ opt }}" {% if student.get('gender') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+            <div id="gender-error" class="field-error">Select a gender.</div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label for="dob" class="form-label">
+              Date of Birth <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="date"
+              class="form-control"
+              id="dob"
+              name="dob"
+              value="{{ student.get('dob', '') }}"
+              data-error="dob-error"
+              required
+            >
+            <div id="dob-error" class="field-error">Select a valid date of birth.</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="phone" class="form-label">
+              Phone Number <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="tel"
+              class="form-control"
+              id="phone"
+              name="phone"
+              value="{{ student.get('phone', '') }}"
+              inputmode="tel"
+              autocomplete="tel"
+              pattern="[0-9+\-\s()]{7,20}"
+              placeholder="e.g. 9876543210"
+              data-error="phone-error"
+              required
+            >
+            <div id="phone-error" class="field-error">Enter a valid phone number (7–15 digits).</div>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label for="class_id" class="form-label">
+              Class <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <select id="class_id" name="class_id" class="form-select" data-error="class-error" required>
+              <option value="">Select Class...</option>
+              {% for cls in classes %}
+                <option
+                  value="{{ cls.id }}"
+                  data-section="{{ cls.section }}"
+                  {% if student.get('class_id')|string == cls.id|string %}selected{% endif %}
+                >
+                  {{ cls.class_name }} (Section {{ cls.section }})
+                </option>
+              {% endfor %}
+            </select>
+            <div id="class-error" class="field-error">Please assign the student to a class.</div>
+          </div>
+
+          <div class="col-12 col-md-2">
+            <label for="section" class="form-label">
+              Section <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="section"
+              name="section"
+              value="{{ student.get('section', '') }}"
+              placeholder="A"
+              data-error="section-error"
+              required
+            >
+            <div id="section-error" class="field-error">Enter section.</div>
+          </div>
+
+          <div class="col-12">
+            <label for="address" class="form-label">
+              Address <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              class="form-control"
+              id="address"
+              name="address"
+              rows="2"
+              autocomplete="street-address"
+              data-error="address-error"
+              required
+            >{{ student.get('address', '') }}</textarea>
+            <div id="address-error" class="field-error">Address is required.</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a href="{{ url_for('students') }}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+            {{ 'Save Changes' if mode == 'edit' else 'Register Student' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

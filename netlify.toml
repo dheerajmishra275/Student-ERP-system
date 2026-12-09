@@ -1,0 +1,11 @@
+# Netlify reverse-proxy configuration for the Flask backend hosted on Render.
+# Replace YOUR-RENDER-APP.onrender.com with your actual Render service URL before deploying.
+
+[build]
+  publish = "netlify-public"
+
+[[redirects]]
+  from = "/*"
+  to = "https://YOUR-RENDER-APP.onrender.com/:splat"
+  status = 200
+  force = true

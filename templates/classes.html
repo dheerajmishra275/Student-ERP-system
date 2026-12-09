@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Classes &amp; Sections{% endblock %}
+{% block page_heading %}Class &amp; Section Management{% endblock %}
+{% block page_subheading %}Create, edit, and manage school classes and student capacity{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <section class="erp-card p-4" aria-labelledby="class-form-heading">
+      <h2 id="class-form-heading" class="h6 fw-bold mb-3">
+        {{ 'Edit Class & Section' if edit_class else 'Add New Class' }}
+      </h2>
+
+      <form
+        method="post"
+        action="{{ url_for('edit_class', class_id=edit_class.id) if edit_class else url_for('classes') }}"
+        class="erp-validated-form"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="class_name" class="form-label">
+            Class Name <span class="text-danger" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="class_name"
+            name="class_name"
+            value="{{ form_data.get('class_name', '') }}"
+            placeholder="e.g. Class 6"
+            data-error="class-name-error"
+            required
+          >
+          <div id="class-name-error" class="field-error">Class name is required.</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="section" class="form-label">
+            Section <span class="text-danger" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="section"
+            name="section"
+            value="{{ form_data.get('section', '') }}"
+            placeholder="e.g. A"
+            maxlength="10"
+            data-error="class-section-error"
+            required
+          >
+          <div id="class-section-error" class="field-error">Section is required.</div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+            {{ 'Update Class' if edit_class else 'Add Class' }}
+          </button>
+          {% if edit_class %}
+            <a href="{{ url_for('classes') }}" class="btn btn-outline-secondary">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <section class="erp-card p-3" aria-labelledby="classes-table-heading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="classes-table-heading" class="h6 fw-bold mb-0">Available Classes ({{ classes|length }})</h2>
+        <a href="{{ url_for('add_student') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Assign Student
+        </a>
+      </div>
+
+      {% if classes %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Section</th>
+              <th>Enrolled Students</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cls in classes %}
+            <tr>
+              <td class="fw-semibold">{{ cls.class_name }}</td>
+              <td><span class="badge bg-primary-subtle text-primary-emphasis">Section {{ cls.section }}</span></td>
+              <td>
+                <a href="{{ url_for('students', class_id=cls.id) }}" class="text-decoration-none">
+                  {{ cls.student_count }} student{{ '' if cls.student_count == 1 else 's' }}
+                </a>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('edit_class', class_id=cls.id) }}" class="btn btn-sm btn-outline-primary me-1">
+                  <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                </a>
+                <form
+                  method="post"
+                  action="{{ url_for('delete_class', class_id=cls.id) }}"
+                  class="d-inline"
+                  data-confirm="Delete {{ cls.class_name }} (Section {{ cls.section }})?"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button
+                    type="submit"
+                    class="btn btn-sm btn-outline-danger"
+                    {% if cls.student_count > 0 %}
+                      title="Cannot delete while students are assigned"
+                    {% endif %}
+                  >
+                    <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">No classes created yet. Use the form on the left to add a class.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

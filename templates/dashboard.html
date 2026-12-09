@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_subheading %}Overview of school records ({{ today_date }}){% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="erp-card stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small fw-semibold mb-1">Total Students</p>
+          <h2 class="h2 fw-bold mb-0">{{ total_students }}</h2>
+          <small class="text-muted">Registered learners</small>
+        </div>
+        <div class="stat-icon bg-primary-subtle text-primary">
+          <i class="bi bi-people-fill" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="erp-card stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small fw-semibold mb-1">Total Teachers</p>
+          <h2 class="h2 fw-bold mb-0">{{ total_teachers }}</h2>
+          <small class="text-muted">Active faculty</small>
+        </div>
+        <div class="stat-icon bg-info-subtle text-info">
+          <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="erp-card stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small fw-semibold mb-1">Total Classes</p>
+          <h2 class="h2 fw-bold mb-0">{{ total_classes }}</h2>
+          <small class="text-muted">Classes &amp; sections</small>
+        </div>
+        <div class="stat-icon bg-warning-subtle text-warning">
+          <i class="bi bi-building" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="erp-card stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p class="text-muted small fw-semibold mb-1">Present Today</p>
+          <h2 class="h2 fw-bold mb-0">{{ present_today }}</h2>
+          <small class="text-muted">{{ absent_today }} absent today</small>
+        </div>
+        <div class="stat-icon bg-success-subtle text-success">
+          <i class="bi bi-calendar2-check-fill" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <section class="erp-card p-3 h-100" aria-labelledby="quick-nav-heading">
+      <h2 id="quick-nav-heading" class="h6 fw-bold mb-3">Quick Navigation</h2>
+      <div class="row g-2">
+        <div class="col-6">
+          <a href="{{ url_for('add_student') }}" class="quick-link-tile">
+            <i class="bi bi-person-plus-fill fs-5 text-primary" aria-hidden="true"></i>
+            <span class="fw-semibold small">Add Student</span>
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{{ url_for('add_teacher') }}" class="quick-link-tile">
+            <i class="bi bi-person-vcard-fill fs-5 text-info" aria-hidden="true"></i>
+            <span class="fw-semibold small">Add Teacher</span>
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{{ url_for('classes') }}" class="quick-link-tile">
+            <i class="bi bi-diagram-3-fill fs-5 text-warning" aria-hidden="true"></i>
+            <span class="fw-semibold small">Manage Classes</span>
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{{ url_for('attendance') }}" class="quick-link-tile">
+            <i class="bi bi-check2-square fs-5 text-success" aria-hidden="true"></i>
+            <span class="fw-semibold small">Mark Attendance</span>
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{{ url_for('fees') }}" class="quick-link-tile">
+            <i class="bi bi-wallet2 fs-5 text-danger" aria-hidden="true"></i>
+            <span class="fw-semibold small">Fee Records ({{ pending_fees_count }} due)</span>
+          </a>
+        </div>
+        <div class="col-6">
+          <a href="{{ url_for('exams') }}" class="quick-link-tile">
+            <i class="bi bi-journal-check fs-5 text-primary" aria-hidden="true"></i>
+            <span class="fw-semibold small">Exam Marks</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <section class="erp-card p-3 h-100" aria-labelledby="recent-students-heading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="recent-students-heading" class="h6 fw-bold mb-0">Recent Student Registrations</h2>
+        <a href="{{ url_for('students') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+
+      {% if recent_students %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Admission No</th>
+              <th>Student Name</th>
+              <th>Class</th>
+              <th>Phone</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in recent_students %}
+            <tr>
+              <td><span class="badge bg-light text-dark border">{{ student.admission_no }}</span></td>
+              <td class="fw-semibold">{{ student.name }}</td>
+              <td>{{ student.class_name }} - {{ student.section }}</td>
+              <td>{{ student.phone }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">No students registered yet. Add your first student to get started.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
