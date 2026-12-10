@@ -12,9 +12,19 @@ export interface AdminSession {
 }
 
 function getSecret(): string {
-  return (
-    process.env.SCHOOL_ERP_SECRET || "dev-school-erp-secret-key-change-in-prod"
-  );
+  if (process.env.SCHOOL_ERP_SECRET) {
+    return process.env.SCHOOL_ERP_SECRET;
+  }
+  if (process.env.SUPABASE_KEY) {
+    return crypto
+      .createHash("sha256")
+      .update(`erp-session::${process.env.SUPABASE_KEY}`)
+      .digest("hex");
+  }
+  return crypto
+    .createHash("sha256")
+    .update(`local-dev::${process.cwd()}`)
+    .digest("hex");
 }
 
 /**
