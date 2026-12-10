@@ -18,6 +18,7 @@ interface LoginFormProps {
 export default function LoginForm({ loginAction, schemaReady }: LoginFormProps) {
   const [state, formAction, isPending] = useActionState(loginAction, {});
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
 
   return (
     <main className="login-page">
@@ -71,11 +72,22 @@ export default function LoginForm({ loginAction, schemaReady }: LoginFormProps) 
             />
           </div>
 
-          <div className="mb-4">
-            <label htmlFor="password" className="form-label">
-              Password <span className="text-danger" aria-hidden="true">*</span>
-            </label>
-            <div className="input-group">
+          <div className="mb-3">
+            <div className="d-flex justify-content-between align-items-center">
+              <label htmlFor="password" className="form-label mb-0">
+                Password <span className="text-danger" aria-hidden="true">*</span>
+              </label>
+              <button
+                type="button"
+                className="btn btn-link btn-sm p-0 text-decoration-none"
+                aria-expanded={showForgot}
+                aria-controls="forgot-password-help"
+                onClick={() => setShowForgot((prev) => !prev)}
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div className="input-group mt-1">
               <input
                 type={showPassword ? "text" : "password"}
                 className="form-control"
@@ -100,6 +112,18 @@ export default function LoginForm({ loginAction, schemaReady }: LoginFormProps) 
             </div>
           </div>
 
+          {showForgot && (
+            <div
+              id="forgot-password-help"
+              role="status"
+              className="alert alert-info py-2 small mb-3"
+            >
+              <i className="bi bi-shield-lock me-1" aria-hidden="true" />
+              Please contact the system administrator to reset your admin
+              password in the <code>admins</code> table.
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={isPending || !schemaReady}
@@ -109,17 +133,6 @@ export default function LoginForm({ loginAction, schemaReady }: LoginFormProps) 
             {isPending ? "Signing In..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-4 p-3 rounded bg-light border small text-muted">
-          <div className="fw-semibold text-dark mb-1">
-            <i className="bi bi-info-circle me-1" aria-hidden="true" />
-            Demo Credentials (Local Demonstration Only)
-          </div>
-          <div>
-            Username: <code>admin</code> &nbsp;|&nbsp; Password:{" "}
-            <code>admin123</code>
-          </div>
-        </div>
       </section>
     </main>
   );
