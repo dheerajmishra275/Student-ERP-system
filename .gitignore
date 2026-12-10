@@ -1,7 +1,8 @@
-venv/
-__pycache__/
-*.pyc
-.pytest_cache/
+node_modules/
+.next/
+out/
 .env
-school.db
+.env*.local
 .DS_Store
+*.tsbuildinfo
+next-env.d.ts
