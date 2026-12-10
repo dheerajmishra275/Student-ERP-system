@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 const SESSION_COOKIE_NAME = "erp_session";
@@ -111,11 +111,18 @@ export async function setAdminSessionCookie(
   username: string
 ): Promise<void> {
   const store = await cookies();
+  const reqHeaders = await headers();
+  const forwardedProto = reqHeaders.get("x-forwarded-proto") || "";
+  const origin = reqHeaders.get("origin") || "";
+  const isHttps =
+    forwardedProto.split(",")[0].trim() === "https" ||
+    origin.startsWith("https://");
+
   const token = createSessionToken(adminId, username);
   store.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
